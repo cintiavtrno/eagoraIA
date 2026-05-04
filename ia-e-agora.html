@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>IA, E AGORA? — Metodologia Científica</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700&family=Bebas+Neue&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --cream: #F2EDE0;
+  --navy: #1C2B4A;
+  --red: #C8251C;
+  --gold: #C9A96E;
+  --green: #3D6E4F;
+  --blue: #7BA3B8;
+  --panel: #EAE4D0;
+  --ink: #0F1010;
+  --W: 2.5px solid #0F1010;
+}
+
+html, body {
+  background: var(--cream);
+  font-family: 'Courier Prime', monospace;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px;
+  min-height: 100vh;
+  user-select: none;
+}
+
+/* ── HEADER ── */
+.hd {
+  width: 760px;
+  background: var(--navy);
+  border: var(--W);
+  padding: 9px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+.hd-main {
+  font-family: 'Bebas Neue', sans-serif;
+  color: var(--cream);
+  font-size: 31px;
+  letter-spacing: 5px;
+  line-height: 1;
+}
+.hd-leg {
+  color: var(--gold);
+  font-size: 8.5px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  text-align: right;
+  line-height: 2;
+}
+.hd-sub {
+  color: var(--gold);
+  font-size: 9px;
+  letter-spacing: 1px;
+  margin-top: 2px;
+}
+
+/* ── BUILDING ── */
+#bld {
+  width: 760px;
+  height: 390px;
+  border: var(--W);
+  border-top: none;
+  position: relative;
+  overflow: hidden;
+  background: var(--cream);
+}
+
+/* ── FLOORS ── */
+.floor {
+  position: absolute;
+  left: 0;
+  width: 692px;
+  height: 130px;
+  display: flex;
+  border-top: var(--W);
+}
+#f0 { top: 260px; }
+#f1 { top: 130px; }
+#f2 { top: 0; }
+
+.fnum {
+  position: absolute;
+  right: 72px;
+  top: 8px;
+  font-size: 7px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--navy);
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* ── ROOMS ── */
+.room {
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  transition: background-color 0.2s;
+}
+.rl { width: 346px; border-right: var(--W); }
+.rr { flex: 1; }
+
+.room.active { background-color: rgba(200,37,28,0.055); }
+
+.r-bar {
+  position: absolute;
+  top: 0; left: 0;
+  width: 0; height: 100%;
+  background: var(--red);
+  transition: width 0.2s;
+  z-index: 1;
+}
+.room.active .r-bar { width: 3px; }
+
+.r-tag {
+  position: absolute;
+  top: 6px; left: 10px;
+  font-size: 7px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--navy);
+  opacity: 0.38;
+  z-index: 2;
+  line-height: 1.4;
+}
+
+.r-ghost {
+  position: absolute;
+  right: 4px; bottom: -8px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 72px;
+  color: var(--navy);
+  opacity: 0.04;
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* annotation */
+.ann {
+  position: absolute;
+  font-size: 7px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--navy);
+  opacity: 0.32;
+  line-height: 1.55;
+  pointer-events: none;
+}
+
+/* furniture */
+.tb {
+  position: absolute;
+  background: var(--gold);
+  border: 1.5px solid var(--ink);
+  opacity: 0.5;
+}
+.sh {
+  position: absolute;
+  background: var(--gold);
+  border: 1.5px solid var(--ink);
+  opacity: 0.52;
+}
+.sc { background: var(--navy); border: 1.5px solid var(--ink); opacity: 0.38; position: absolute; }
+
+/* ── STAIRCASE ── */
+#st-bg {
+  position: absolute;
+  right: 0; top: 0;
+  width: 68px; height: 390px;
+  background: var(--gold);
+  opacity: 0.28;
+  border-left: var(--W);
+}
+#st-lbl {
+  position: absolute;
+  right: 0; top: 0;
+  width: 68px; height: 390px;
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: none;
+}
+.st-txt {
+  writing-mode: vertical-rl;
+  font-size: 7px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--navy);
+  opacity: 0.45;
+}
+
+/* ── CHARACTER ── */
+#ch {
+  position: absolute;
+  width: 14px; height: 30px;
+  z-index: 30;
+  pointer-events: none;
+}
+.ch-h { width: 10px; height: 10px; background: var(--red); border: 1.5px solid var(--ink); border-radius: 50%; margin: 0 auto; }
+.ch-b { width: 12px; height: 10px; background: var(--navy); border: 1.5px solid var(--ink); margin: 1px auto 0; }
+.ch-l { display: flex; gap: 2px; width: 12px; margin: 1px auto 0; }
+.ll, .rl { width: 4px; height: 9px; background: var(--navy); border: 1px solid var(--ink); transform-origin: top center; }
+
+/* ── INFO PANEL ── */
+#info {
+  width: 760px;
+  border: var(--W);
+  border-top: none;
+  background: var(--panel);
+}
+.i-hd {
+  background: var(--navy);
+  padding: 7px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.i-num {
+  font-family: 'Bebas Neue', sans-serif;
+  color: var(--gold);
+  font-size: 13px;
+  letter-spacing: 3px;
+}
+.i-ttl {
+  color: var(--cream);
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 0.4px;
+  text-align: right;
+}
+.i-body {
+  padding: 13px 16px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  min-height: 148px;
+}
+.i-empty {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--navy);
+  opacity: 0.22;
+}
+.i-lbl {
+  font-size: 7px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--navy);
+  font-weight: bold;
+  margin-bottom: 7px;
+  opacity: 0.55;
+}
+.i-txt { font-size: 12px; line-height: 1.82; color: var(--ink); }
+.i-q { border-left: 3px solid var(--red); padding-left: 12px; }
+
+/* ── CONTROLS ── */
+#ctrl {
+  width: 760px;
+  border: var(--W);
+  border-top: 1px dotted rgba(28,43,74,0.2);
+  padding: 5px 14px;
+  display: flex; gap: 18px; align-items: center;
+  background: rgba(28,43,74,0.035);
+}
+.ck { font-size: 8.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--navy); opacity: 0.55; }
+.kb {
+  display: inline-block;
+  background: var(--navy);
+  color: var(--cream);
+  font-family: 'Courier Prime', monospace;
+  font-size: 8px;
+  padding: 1px 5px;
+  margin-right: 2px;
+}
+
+/* visited dot */
+.vdots {
+  display: flex; gap: 5px; align-items: center; margin-left: auto;
+}
+.vd {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  border: 1px solid var(--navy);
+  opacity: 0.3;
+  transition: all 0.3s;
+}
+.vd.done { background: var(--red); opacity: 0.7; border-color: var(--red); }
+
+/* ── SECONDARY PANEL ── */
+#sec {
+  width: 760px;
+  border: var(--W);
+  border-top: none;
+  background: var(--navy);
+  overflow: hidden;
+  max-height: 0;
+  transition: max-height 0.5s cubic-bezier(0.4,0,0.2,1);
+}
+#sec.open { max-height: 320px; }
+
+.s-hd {
+  padding: 7px 14px;
+  border-bottom: 1px solid rgba(242,237,224,0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.s-hd-lbl {
+  font-size: 7.5px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: bold;
+}
+.s-hd-hint {
+  font-size: 7px;
+  letter-spacing: 1px;
+  color: var(--cream);
+  opacity: 0.3;
+  text-transform: uppercase;
+}
+
+.s-body {
+  padding: 12px 16px 14px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+}
+
+.s-card {
+  border: 1px solid rgba(242,237,224,0.12);
+  padding: 10px 11px;
+  position: relative;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.4s, transform 0.4s;
+}
+.s-card.shown { opacity: 1; transform: translateY(0); }
+
+.s-n {
+  font-family: 'Bebas Neue', sans-serif;
+  color: var(--gold);
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin-bottom: 6px;
+  display: block;
+}
+.s-q {
+  font-size: 10px;
+  line-height: 1.72;
+  color: var(--cream);
+  opacity: 0.78;
+}
+.s-tag {
+  position: absolute;
+  top: -1px; right: -1px;
+  background: var(--gold);
+  color: var(--navy);
+  font-size: 6px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 1px 5px;
+  font-weight: bold;
+}
+</style>
+</head>
+<body>
+
+<div class="hd">
+  <div>
+    <div class="hd-main">IA, E AGORA?</div>
+    <div class="hd-sub" style="color:var(--gold);font-size:8px;letter-spacing:2px;text-transform:uppercase;margin-top:4px;">METODOLOGIA CIENTÍFICA</div>
+  </div>
+  <div class="hd-leg">
+    cinco casos · um edifício<br>
+    <span style="color:var(--cream);opacity:0.6;font-size:8px;">setas para caminhar · escada à direita</span>
+  </div>
+</div>
+
+<div id="bld">
+
+  <!-- FLOOR 2 (topo) -->
+  <div class="floor" id="f2">
+    <span class="fnum">3º ANDAR</span>
+
+    <div class="room rl" id="room4">
+      <div class="r-bar"></div>
+      <div class="r-tag">Caso 05<br>Revisão Própria</div>
+      <div class="r-ghost">5</div>
+      <div class="tb" style="width:52px;height:6px;bottom:32px;left:58px;"></div>
+      <div class="sc" style="width:22px;height:16px;bottom:38px;left:60px;display:flex;align-items:center;justify-content:center;font-size:7px;color:var(--cream);letter-spacing:1px;">AI</div>
+      <div class="sc" style="width:22px;height:16px;bottom:38px;left:98px;display:flex;align-items:center;justify-content:center;font-size:7px;color:var(--cream);letter-spacing:1px;">AI</div>
+      <div style="position:absolute;bottom:14px;left:62px;display:flex;gap:38px;">
+        <div style="width:5px;height:18px;background:var(--gold);border:1px solid var(--ink);opacity:0.45;"></div>
+        <div style="width:5px;height:18px;background:var(--gold);border:1px solid var(--ink);opacity:0.45;"></div>
+      </div>
+      <div class="ann" style="bottom:82px;left:52px;">revisão<br>por si mesma?</div>
+    </div>
+
+    <div class="room rr" id="room5">
+      <div class="r-bar"></div>
+      <div class="r-tag">Caso 04<br>Viés nos Dados</div>
+      <div class="r-ghost">4</div>
+      <div class="tb" style="width:52px;height:6px;bottom:32px;left:62px;"></div>
+      <div style="position:absolute;bottom:38px;left:66px;display:flex;align-items:flex-end;gap:3px;">
+        <div style="width:7px;height:28px;background:var(--blue);border:1px solid var(--ink);opacity:0.5;"></div>
+        <div style="width:7px;height:40px;background:var(--red);border:1px solid var(--ink);opacity:0.5;"></div>
+        <div style="width:7px;height:20px;background:var(--blue);border:1px solid var(--ink);opacity:0.5;"></div>
+        <div style="width:7px;height:34px;background:var(--red);border:1px solid var(--ink);opacity:0.5;"></div>
+      </div>
+      <div class="ann" style="bottom:82px;left:56px;">prontuários<br>médicos</div>
+      <div style="position:absolute;bottom:14px;left:70px;display:flex;gap:38px;">
+        <div style="width:5px;height:18px;background:var(--gold);border:1px solid var(--ink);opacity:0.45;"></div>
+        <div style="width:5px;height:18px;background:var(--gold);border:1px solid var(--ink);opacity:0.45;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOOR 1 (meio) -->
+  <div class="floor" id="f1">
+    <span class="fnum">2º ANDAR</span>
+
+    <div class="room rl" id="room2">
+      <div class="r-bar"></div>
+      <div class="r-tag">Caso 03<br>Hipótese</div>
+      <div class="r-ghost">3</div>
+      <div class="tb" style="width:50px;height:6px;bottom:32px;left:55px;"></div>
+      <div style="position:absolute;bottom:38px;left:57px;width:46px;height:30px;border:1.5px solid var(--ink);opacity:0.38;background:var(--cream);display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--navy);">∞</div>
+      <div style="position:absolute;bottom:14px;left:59px;display:flex;gap:36px;">
+        <div style="width:5px;height:18px;background:var(--gold);border:1px solid var(--ink);opacity:0.45;"></div>
+        <div style="width:5px;height:18px;background:var(--gold);border:1px solid var(--ink);opacity:0.45;"></div>
+      </div>
+      <div class="ann" style="bottom:72px;left:49px;">confirmada<br>de todo jeito</div>
+    </div>
+
+    <div class="room rr" id="room3">
+      <div class="r-bar"></div>
+      <div class="r-tag">Caso 02<br>Correlação</div>
+      <div class="r-ghost">2</div>
+      <div class="tb" style="width:48px;height:38px;bottom:32px;left:58px;overflow:hidden;">
+        <div style="position:absolute;bottom:4px;left:5px;width:3px;height:3px;background:var(--red);border-radius:50%;opacity:0.8;"></div>
+        <div style="position:absolute;bottom:10px;left:11px;width:3px;height:3px;background:var(--red);border-radius:50%;opacity:0.8;"></div>
+        <div style="position:absolute;bottom:16px;left:18px;width:3px;height:3px;background:var(--red);border-radius:50%;opacity:0.8;"></div>
+        <div style="position:absolute;bottom:22px;left:26px;width:3px;height:3px;background:var(--red);border-radius:50%;opacity:0.8;"></div>
+        <div style="position:absolute;bottom:28px;left:34px;width:3px;height:3px;background:var(--red);border-radius:50%;opacity:0.8;"></div>
+      </div>
+      <div style="position:absolute;bottom:14px;left:62px;display:flex;gap:34px;">
+        <div style="width:5px;height:18px;background:var(--gold);border:1px solid var(--ink);opacity:0.45;"></div>
+        <div style="width:5px;height:18px;background:var(--gold);border:1px solid var(--ink);opacity:0.45;"></div>
+      </div>
+      <div class="ann" style="bottom:74px;left:50px;">500<br>municípios</div>
+    </div>
+  </div>
+
+  <!-- FLOOR 0 (base) -->
+  <div class="floor" id="f0">
+    <span class="fnum">1º ANDAR</span>
+
+    <div class="room rl" id="room0">
+      <div class="r-bar"></div>
+      <div class="r-tag">Entrada</div>
+      <div class="r-ghost" style="font-size:60px;opacity:0.03;">→</div>
+      <div class="ann" style="bottom:16px;left:12px;">ande para a direita<br>para começar</div>
+      <div style="position:absolute;bottom:42px;left:100px;font-size:18px;color:var(--navy);opacity:0.09;font-family:'Bebas Neue',sans-serif;letter-spacing:3px;">→ CASO 01</div>
+    </div>
+
+    <div class="room rr" id="room1">
+      <div class="r-bar"></div>
+      <div class="r-tag">Caso 01<br>Referência</div>
+      <div class="r-ghost">1</div>
+      <!-- prateleira com referência fantasma -->
+      <div style="position:absolute;bottom:30px;left:52px;display:flex;align-items:flex-end;gap:3px;">
+        <div class="sh" style="width:7px;height:38px;position:static;background:var(--green);"></div>
+        <div class="sh" style="width:7px;height:44px;position:static;background:var(--navy);"></div>
+        <div style="width:7px;height:32px;border:1px dashed var(--ink);opacity:0.22;"></div>
+        <div class="sh" style="width:7px;height:40px;position:static;background:var(--red);"></div>
+        <div class="sh" style="width:7px;height:34px;position:static;"></div>
+        <div class="sh" style="width:7px;height:36px;position:static;background:var(--green);opacity:0.4;"></div>
+      </div>
+      <!-- base da prateleira -->
+      <div class="tb" style="width:56px;height:4px;bottom:30px;left:50px;"></div>
+      <div class="ann" style="bottom:78px;left:42px;">referência<br>fantasma</div>
+    </div>
+  </div>
+
+  <!-- ESCADA -->
+  <div id="st-bg"></div>
+  <div id="st-lbl"><span class="st-txt">ESCADA</span></div>
+
+  <!-- PERSONAGEM -->
+  <div id="ch">
+    <div class="ch-h"></div>
+    <div class="ch-b"></div>
+    <div class="ch-l">
+      <div class="ll" id="ll"></div>
+      <div class="rl" id="rl2"></div>
+    </div>
+  </div>
+
+</div><!-- /bld -->
+
+<!-- PAINEL DE INFORMAÇÃO -->
+<div id="info">
+  <div class="i-hd">
+    <span class="i-num" id="inum">EDIFÍCIO DO MÉTODO</span>
+    <span class="i-ttl" id="ittl">ande até um cômodo para ver o caso</span>
+  </div>
+  <div class="i-body" id="ibody">
+    <div class="i-empty">caminhe · suba as escadas · entre nos cômodos</div>
+  </div>
+</div>
+
+<div id="ctrl">
+  <span class="ck"><span class="kb">←</span><span class="kb">→</span> caminhar</span>
+  <span class="ck"><span class="kb">↑</span><span class="kb">↓</span> escada (à direita)</span>
+  <span class="ck" style="opacity:0.3;">discuta cada caso com o grupo</span>
+  <div class="vdots">
+    <div class="vd" id="v1" title="Caso 01"></div>
+    <div class="vd" id="v2" title="Caso 02"></div>
+    <div class="vd" id="v3" title="Caso 03"></div>
+    <div class="vd" id="v4" title="Caso 04"></div>
+    <div class="vd" id="v5" title="Caso 05"></div>
+  </div>
+</div>
+
+<!-- PAINEL DE DISCUSSÃO SECUNDÁRIA -->
+<div id="sec">
+  <div class="s-hd">
+    <span class="s-hd-lbl">aprofundamento · para o grupo</span>
+    <span class="s-hd-hint">aparecem conforme você avança</span>
+  </div>
+  <div class="s-body" id="sbody"></div>
+</div>
+
+<script>
+const CASOS = {
+  room0: null,
+  room1: {
+    num:'CASO 01', title:'A Referência que Não Existe', vdot:'1',
+    scene:'A IA entrega um texto com lista de referências impecável. Autores plausíveis, periódicos reconhecidos, DOIs bem formatados. Ao buscar qualquer uma delas, o artigo simplesmente não existe no mundo. A referência foi gerada porque tem a aparência correta de uma referência, não porque descreve algo que existe.',
+    q:'A IA falhou no procedimento (deveria ter verificado as fontes antes de incluir) ou ela estruturalmente não tem como verificar, porque opera sobre padrões de linguagem e nunca acessa o mundo real? É um erro que a metodologia pode corrigir, ou uma característica de como o sistema funciona?'
+  },
+  room2: {
+    num:'CASO 03', title:'A Hipótese Blindada', vdot:'3',
+    scene:'Pedimos à IA que formule uma hipótese explicando por que estudantes de escola pública têm desempenho menor em certas avaliações. Ela produz algo que, ela própria explica em seguida, seria confirmado se o resultado fosse A, mas também se fosse B. Eventualmente C também serviria como evidência.',
+    q:'A hipótese foi mal formulada metodologicamente (uma hipótese precisa especificar o que a refutaria) ou a IA não compreende que a possibilidade de refutação é o que torna uma hipótese científica? Saber formular corretamente é o mesmo que saber o que a ciência é?'
+  },
+  room3: {
+    num:'CASO 02', title:'Causa ou Coincidência?', vdot:'2',
+    scene:'Após analisar dados de 500 municípios brasileiros, a IA conclui: cidades com mais igrejas por habitante apresentam menores índices de homicídio. Os cálculos estão corretos. A correlação existe. A conclusão causal, que ela apresenta sem ressalvas, está em um outro campo.',
+    q:'O problema está no método (sem variáveis de controle, sem teoria sobre mecanismos causais) ou a IA não distingue padrão estatístico de explicação científica porque não tem uma teoria sobre como as coisas funcionam? Distinguir causa de correlação é procedimental ou pressupõe algo sobre o que é conhecer?'
+  },
+  room4: {
+    num:'CASO 05', title:'A Revisão de Si Mesma', vdot:'5',
+    scene:'O grupo pede que a IA escreva um artigo científico sobre um tema e, logo depois, o revise criticamente. Ela identifica problemas de formatação e sugere alguns ajustes de redação. O conteúdo, ela aprova: bem fundamentado, argumentação sólida, coerente com a literatura.',
+    q:'Faltou o procedimento correto (revisão por pares independentes, perspectivas externas ao texto) ou a IA não tem como ter um "outro" real com quem dialogar, apenas simula o debate? O que Sánchez Gamboa chama de relação dialética entre perguntar e responder pode existir dentro de um único sistema?'
+  },
+  room5: {
+    num:'CASO 04', title:'O Viés que Veio com os Dados', vdot:'4',
+    scene:'Uma IA treinada em décadas de prontuários médicos aprende que dor no peito intensa, em homens, é sinal de infarto. Mulheres com os mesmos sintomas recebem classificações diferentes com frequência. A IA não inventou esse padrão: ela o aprendeu de uma medicina que historicamente pesquisou e diagnosticou a partir do corpo masculino como referência.',
+    q:'O erro está na metodologia de treinamento (dados enviesados, amostra não representativa) ou a IA não tem como questionar as premissas do que a formou? Há diferença entre corrigir um erro de processo e reconhecer um limite epistemológico?'
+  }
+};
+
+// Layout
+const FLOOR_H = 130, ROOM_W = 346, STAIR_X = 644, MAX_X = 678, MIN_X = 5, SPD = 2.4;
+const CHAR_H = 30, FLOOR_CD = 460;
+
+let cx = 60, floor = 0, facing = 1, frame = 0;
+let lastFloor = 0, prevRoom = 'room0';
+let keys = {}, visited = new Set();
+
+const ch = document.getElementById('ch');
+const llEl = document.getElementById('ll');
+const rlEl = document.getElementById('rl2');
+const inumEl = document.getElementById('inum');
+const ittlEl = document.getElementById('ittl');
+const ibodyEl = document.getElementById('ibody');
+
+// stair separators
+const stBg = document.getElementById('st-bg');
+[130,260].forEach(y => {
+  const d = document.createElement('div');
+  d.style.cssText = `position:absolute;top:${y}px;left:0;width:100%;height:2px;background:#0F1010;opacity:0.14;`;
+  stBg.appendChild(d);
+});
+
+function charTop() { return (2 - floor) * FLOOR_H + FLOOR_H - CHAR_H - 4; }
+
+function getRoom() {
+  const side = cx < ROOM_W ? 'left' : 'right';
+  return {
+    0:{ left:'room0', right:'room1' },
+    1:{ left:'room2', right:'room3' },
+    2:{ left:'room4', right:'room5' }
+  }[floor][side];
+}
+
+function setInfo(id) {
+  const d = CASOS[id];
+  if (!d) {
+    inumEl.textContent = 'EDIFÍCIO DO MÉTODO';
+    ittlEl.textContent = 'ande para começar';
+    ibodyEl.innerHTML = '<div class="i-empty">caminhe · suba as escadas à direita · entre nos cômodos</div>';
+    return;
+  }
+  inumEl.textContent = d.num;
+  ittlEl.textContent = d.title;
+  ibodyEl.innerHTML = `
+    <div>
+      <div class="i-lbl">O cenário</div>
+      <div class="i-txt">${d.scene}</div>
+    </div>
+    <div class="i-q">
+      <div class="i-lbl">Para o grupo</div>
+      <div class="i-txt">${d.q}</div>
+    </div>
+  `;
+  // visited dots
+  const n = d.vdot;
+  if (n) {
+    const dot = document.getElementById('v' + n);
+    if (dot) dot.classList.add('done');
+    visited.add(id);
+  }
+  showSecondary(id);
+}
+
+function tick() {
+  let mv = false;
+  const now = Date.now();
+
+  if (keys['ArrowLeft'])  { cx = Math.max(MIN_X, cx - SPD); facing = -1; mv = true; }
+  if (keys['ArrowRight']) { cx = Math.min(MAX_X, cx + SPD); facing = 1; mv = true; }
+
+  if ((keys['ArrowUp']||keys['w']) && cx > STAIR_X && now - lastFloor > FLOOR_CD && floor < 2) {
+    floor++; lastFloor = now;
+  }
+  if ((keys['ArrowDown']||keys['s']) && cx > STAIR_X && now - lastFloor > FLOOR_CD && floor > 0) {
+    floor--; lastFloor = now;
+  }
+
+  // walk anim
+  frame++;
+  if (mv) {
+    const t = Math.sin(frame * 0.28) * 15;
+    llEl.style.transform = `rotate(${t}deg)`;
+    rlEl.style.transform = `rotate(${-t}deg)`;
+  } else {
+    llEl.style.transform = rlEl.style.transform = 'rotate(0deg)';
+  }
+
+  ch.style.left = cx + 'px';
+  ch.style.top  = charTop() + 'px';
+  ch.style.transform = facing === -1 ? 'scaleX(-1)' : 'scaleX(1)';
+
+  const r = getRoom();
+  if (r !== prevRoom) {
+    document.getElementById(prevRoom)?.classList.remove('active');
+    document.getElementById(r)?.classList.add('active');
+    prevRoom = r;
+    setInfo(r);
+  }
+
+  requestAnimationFrame(tick);
+}
+
+document.addEventListener('keydown', e => {
+  keys[e.key] = true;
+  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) e.preventDefault();
+});
+document.addEventListener('keyup', e => { keys[e.key] = false; });
+
+const SECUNDARIAS = {
+  room1: [
+    { tag:'epistemologia', q:'Leopoldo de Meis diz que ciência é uma atitude de pensar, não um acúmulo de informações. A IA acumula informações ou pensa? Onde está a diferença?' },
+    { tag:'método', q:'O peer review existe justamente porque um texto não pode validar a si mesmo. O que isso nos diz sobre a natureza social do método científico?' },
+    { tag:'cotidiano', q:'Você já pesquisou algo e encontrou uma fonte que parecia legítima mas não era? O que usou para desconfiar? A IA teria como fazer o mesmo?' }
+  ],
+  room2: [
+    { tag:'falsificabilidade', q:'Para Popper, uma hipótese que explica tudo não explica nada. A IA produziu algo que se parece com ciência mas não é falseável. Isso é um problema de forma ou de fundo?' },
+    { tag:'pensamento', q:'Existe diferença entre saber formular uma hipótese corretamente e entender por que ela precisa ser assim formulada? A IA sabe o que não sabe?' },
+    { tag:'sala de aula', q:'Qual foi a última vez que alguém na sala formulou uma hipótese que poderia ser refutada? O que geralmente formulamos no lugar?' }
+  ],
+  room3: [
+    { tag:'causalidade', q:'O pensamento clássico (Newton, Descartes) buscava leis universais de causa e efeito. A IA encontra padrões. Padrão é o mesmo que lei?' },
+    { tag:'teoria', q:'Bacon dizia que os dados precisam ser guiados pelo raciocínio. Sem uma teoria prévia sobre como as coisas funcionam, o que fazemos com uma correlação?' },
+    { tag:'para casa', q:'Tente encontrar uma correlação absurda entre dois fenômenos reais. O exercício revela algo sobre o que o método científico protege?' }
+  ],
+  room4: [
+    { tag:'intersubjetividade', q:'Sánchez Gamboa diz que o conhecimento científico nasce na relação dialética entre sujeitos diferentes. A IA e o pesquisador formam essa relação? Ou é uma outra coisa?' },
+    { tag:'comunidade', q:'A ciência aberta pressupõe que o conhecimento pertence à comunidade, não ao pesquisador. Como a IA muda (ou não muda) essa lógica?' },
+    { tag:'e agora?', q:'Depois de todos os casos: o problema da IA na ciência é que ela faz errado ou que ela faz diferente? Existe um terceiro caminho entre ferramenta e agente epistêmico?' }
+  ],
+  room5: [
+    { tag:'autocrítica', q:'O conhecimento científico pressupõe a capacidade de questionar as próprias premissas. Quem formou a IA pode questionar os dados que a formaram. A IA pode?' },
+    { tag:'ética', q:'Se a IA reproduz os vieses históricos da medicina, da justiça, da educação, onde está o problema: na tecnologia, no dado, ou nas instituições que os produziram?' },
+    { tag:'brasil', q:'Uma IA treinada majoritariamente em dados do Norte Global aprende a pesquisar como o Norte Global pesquisa. O que isso implica para pesquisa feita no Brasil?' }
+  ]
+};
+
+const secEl = document.getElementById('sec');
+const sbodyEl = document.getElementById('sbody');
+let currentSec = null;
+
+function showSecondary(id) {
+  const data = SECUNDARIAS[id];
+  if (!data) {
+    secEl.classList.remove('open');
+    currentSec = null;
+    return;
+  }
+  if (currentSec === id) return;
+  currentSec = id;
+
+  sbodyEl.innerHTML = data.map((d, i) => `
+    <div class="s-card" id="sc${i}">
+      <span class="s-tag">${d.tag}</span>
+      <span class="s-n">${String(i+1).padStart(2,'0')}</span>
+      <div class="s-q">${d.q}</div>
+    </div>
+  `).join('');
+
+  secEl.classList.add('open');
+
+  data.forEach((_, i) => {
+    setTimeout(() => {
+      document.getElementById('sc'+i)?.classList.add('shown');
+    }, 120 + i * 140);
+  });
+}
+document.getElementById('room0').classList.add('active');
+setInfo('room0');
+ch.style.left = cx + 'px';
+ch.style.top  = charTop() + 'px';
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
